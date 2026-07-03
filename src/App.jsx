@@ -8,8 +8,11 @@ import ChatPage from "./pages/ChatPage";
 import VideoSplash from "./components/VideoSplash";
 
 function App() {
-  // Only show splash screen by default if the screen is wider than a typical mobile portrait (768px)
-  const [showSplash, setShowSplash] = useState(window.innerWidth >= 768);
+  // Detect if the user is on a mobile device (Android, iOS, etc.)
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  
+  // Only show the heavy cinematic splash screen if it's a desktop/laptop
+  const [showSplash, setShowSplash] = useState(!isMobile);
 
   return (
     <>
