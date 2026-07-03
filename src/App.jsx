@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { AuthProvider } from "./contexts/AuthProvider";
@@ -8,7 +8,8 @@ import ChatPage from "./pages/ChatPage";
 import VideoSplash from "./components/VideoSplash";
 
 function App() {
-  const [showSplash, setShowSplash] = useState(true);
+  // Only show splash screen by default if the screen is wider than a typical mobile portrait (768px)
+  const [showSplash, setShowSplash] = useState(window.innerWidth >= 768);
 
   return (
     <>
