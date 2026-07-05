@@ -4,13 +4,11 @@ import { motion } from "framer-motion";
 import ModeCard from "../components/ModeCard";
 import { SparklesIcon } from "../components/Icons";
 import ThemeSelector from "../components/ThemeSelector";
-import AuthModal from "../components/AuthModal";
-import { useAuth } from "../contexts/AuthProvider";
+import { Button } from "@/components/ui/button";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
 
   const modes = [
     {
@@ -113,14 +111,6 @@ export default function Home() {
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
           <ThemeSelector />
-          {user ? (
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-medium hidden md:inline-block truncate max-w-[150px]">{user.email}</span>
-              <Button variant="outline" size="sm" onClick={signOut}>Sign Out</Button>
-            </div>
-          ) : (
-            <AuthModal />
-          )}
         </div>
       </header>
 

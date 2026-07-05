@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
-import { AuthProvider } from "./contexts/AuthProvider";
 
 import Home from "./pages/Home";
 import ChatPage from "./pages/ChatPage";
@@ -20,21 +19,19 @@ function App() {
         {showSplash && <VideoSplash onComplete={() => setShowSplash(false)} />}
       </AnimatePresence>
       
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route
-              path="/"
-              element={<Home />}
-            />
+      <BrowserRouter>
+        <Routes>
+          <Route
+            path="/"
+            element={<Home />}
+          />
 
-            <Route
-              path="/chat/:mode"
-              element={<ChatPage />}
-            />
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
+          <Route
+            path="/chat/:mode"
+            element={<ChatPage />}
+          />
+        </Routes>
+      </BrowserRouter>
     </>
   );
 }
