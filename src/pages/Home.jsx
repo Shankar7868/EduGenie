@@ -5,7 +5,6 @@ import ModeCard from "../components/ModeCard";
 import { SparklesIcon } from "../components/Icons";
 import ThemeSelector from "../components/ThemeSelector";
 import { Button } from "@/components/ui/button";
-import { Button } from "@/components/ui/button";
 
 export default function Home() {
   const navigate = useNavigate();
