@@ -168,7 +168,7 @@ export default function ChatPage() {
 
       const formData = new FormData();
       formData.append("topic", currentInput);
-      formData.append("mode", mode);
+      formData.append("mode", getBackendMode());
 
       if (currentFile) formData.append("file", currentFile);
 
@@ -254,10 +254,16 @@ export default function ChatPage() {
       case "summary": return "Summary Creator";
       case "keypoints": return "Key Points Extractor";
       case "flashcard": return "Flashcards Generator";
-      case "quiz": return "Interactive Quiz";
+      case "quiz": return "MCQ Quiz";
       case "compare": return "Compare Mode";
       default: return mode.toUpperCase();
     }
+  };
+
+  // Map app route mode to n8n backend mode
+  const getBackendMode = () => {
+    if (mode === "quiz") return "mcq";
+    return mode;
   };
 
   const getLoadingStepLabel = () => {

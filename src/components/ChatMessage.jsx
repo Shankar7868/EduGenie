@@ -30,6 +30,11 @@ export default function ChatMessage({ role, content, mode }) {
   // Keypoints State
   const [keypointsData, setKeypointsData] = useState(null);
 
+  // MCQ State
+  const [mcqData, setMcqData] = useState(null);
+  const [mcqAnswers, setMcqAnswers] = useState({});
+  const [mcqCurrentIndex, setMcqCurrentIndex] = useState(0);
+
   // Parse custom modes if the message is from assistant
   useEffect(() => {
     if (role === "assistant" && content) {
@@ -91,7 +96,41 @@ export default function ChatMessage({ role, content, mode }) {
         }
       }
 
-      // 4. Check for QnA Mode or MCQ
+      // 4. Check for MCQ Mode (✅ Correct Answer + 💡 Explanation format)
+      if (content.includes("✅ **Correct Answer:")) {
+        const questions = [];
+        // Split by Q1, Q2... blocks
+        const qBlocks = content.split(/(?=\*\*Q\d+\s*\[)/i).filter(Boolean);
+        for (const block of qBlocks) {
+          const qMatch = block.match(/\*\*Q\d+\s*\[.*?\]:\*\*\s*([\s\S]*?)(?=\nA\))/i);
+          const optA = block.match(/^A\)\s*(.+)$/im);
+          const optB = block.match(/^B\)\s*(.+)$/im);
+          const optC = block.match(/^C\)\s*(.+)$/im);
+          const optD = block.match(/^D\)\s*(.+)$/im);
+          const answerMatch = block.match(/✅\s*\*\*Correct Answer:\*\*\s*([A-D])\)\s*(.+)/);
+          const explanationMatch = block.match(/💡\s*\*\*Explanation:\*\*\s*([\s\S]*?)(?=\n\n\*\*Q|$)/i);
+          if (qMatch && answerMatch) {
+            questions.push({
+              question: qMatch[1].trim(),
+              options: [
+                optA ? `A) ${optA[1].trim()}` : null,
+                optB ? `B) ${optB[1].trim()}` : null,
+                optC ? `C) ${optC[1].trim()}` : null,
+                optD ? `D) ${optD[1].trim()}` : null,
+              ].filter(Boolean),
+              correctLetter: answerMatch[1],
+              correctText: answerMatch[2].trim(),
+              explanation: explanationMatch ? explanationMatch[1].trim() : "",
+            });
+          }
+        }
+        if (questions.length > 0) {
+          setMcqData(questions);
+          return;
+        }
+      }
+
+      // 5. Check for QnA Mode
       if ((mode === "qna" || !mode) && (content.match(/\*\*Q1/i) || content.match(/\*\*Q1\s*\[/i))) {
         const items = [];
         const lines = content.split('\n');
@@ -131,7 +170,7 @@ export default function ChatMessage({ role, content, mode }) {
         }
       }
 
-      // 5. Check for Flashcard Mode
+      // 6. Check for Flashcard Mode
       if ((mode === "flashcard" || !mode) && content.includes("🃏 **Card 1**")) {
         const lines = content.split('\n');
         const items = [];
@@ -421,6 +460,74 @@ export default function ChatMessage({ role, content, mode }) {
                     </div>
                   )}
                 </div>
+              </div>
+            )}
+          </div>
+        ) : mcqData && mcqData.length > 0 && !isUser ? (
+          <div className="flex flex-col gap-5 animate-in fade-in duration-500 w-full">
+            <div className="flex items-center justify-between border-b border-border/50 pb-2">
+              <h3 className="text-lg font-bold text-indigo-500 flex items-center gap-2">📝 MCQ Quiz</h3>
+              <div className="flex items-center gap-3">
+                <Button variant="outline" size="icon" className="rounded-full w-9 h-9 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all" onClick={() => setMcqCurrentIndex(p => Math.max(0, p - 1))} disabled={mcqCurrentIndex === 0}><ArrowLeftIcon size={16} /></Button>
+                <span className="text-sm font-bold text-foreground min-w-[50px] text-center bg-muted/50 px-2.5 py-1 rounded-full border border-border/50">{mcqCurrentIndex + 1} / {mcqData.length}</span>
+                <Button variant="outline" size="icon" className="rounded-full w-9 h-9 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all" onClick={() => setMcqCurrentIndex(p => Math.min(mcqData.length - 1, p + 1))} disabled={mcqCurrentIndex === mcqData.length - 1}><ArrowRightIcon size={16} /></Button>
+              </div>
+            </div>
+            {(() => {
+              const q = mcqData[mcqCurrentIndex];
+              const selected = mcqAnswers[mcqCurrentIndex];
+              const revealed = selected !== undefined;
+              return (
+                <Card className="bg-muted/20 border-border/50 shadow-sm p-5 sm:p-6 flex flex-col gap-5">
+                  <div className="text-xs font-bold uppercase tracking-wider text-indigo-500">Question {mcqCurrentIndex + 1}</div>
+                  <div className="text-base sm:text-lg font-semibold text-foreground leading-snug">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{q.question}</ReactMarkdown>
+                  </div>
+                  <div className="flex flex-col gap-2.5">
+                    {q.options.map((opt, oi) => {
+                      const letter = opt[0];
+                      const isSelected = selected === letter;
+                      const isCorrect = letter === q.correctLetter;
+                      let cls = "px-4 py-3 rounded-xl text-left text-sm sm:text-base transition-all border font-medium ";
+                      if (!revealed) {
+                        cls += "bg-background border-border text-foreground hover:bg-muted hover:border-muted-foreground cursor-pointer";
+                      } else if (isCorrect) {
+                        cls += "bg-green-500/10 border-green-500 text-green-600 dark:text-green-400 ring-1 ring-green-500 cursor-default";
+                      } else if (isSelected) {
+                        cls += "bg-red-500/10 border-red-500 text-red-500 ring-1 ring-red-500 cursor-default";
+                      } else {
+                        cls += "bg-background/50 border-border/50 text-muted-foreground cursor-default opacity-60";
+                      }
+                      return (
+                        <button key={oi} className={cls} onClick={() => !revealed && setMcqAnswers(prev => ({...prev, [mcqCurrentIndex]: letter}))}>
+                          {revealed && isCorrect && <span className="mr-2">✅</span>}
+                          {revealed && isSelected && !isCorrect && <span className="mr-2">❌</span>}
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {revealed && q.explanation && (
+                    <div className="mt-1 p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-sm text-muted-foreground animate-in fade-in slide-in-from-bottom-2 duration-300">
+                      <span className="font-bold text-indigo-500 mr-1">💡 Explanation:</span>
+                      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{q.explanation}</ReactMarkdown>
+                    </div>
+                  )}
+                  {!revealed && (
+                    <div className="text-xs text-center text-muted-foreground italic">Select an option to reveal the answer</div>
+                  )}
+                </Card>
+              );
+            })()}
+            <div className="flex justify-center gap-2 flex-wrap pt-1">
+              {mcqData.map((_, i) => (
+                <button key={i} onClick={() => setMcqCurrentIndex(i)} className={cn("w-8 h-8 rounded-full text-xs font-bold border transition-all", mcqCurrentIndex === i ? "bg-indigo-600 text-white border-indigo-600" : mcqAnswers[i] !== undefined ? (mcqAnswers[i] === mcqData[i].correctLetter ? "bg-green-500/20 border-green-500 text-green-600" : "bg-red-500/20 border-red-500 text-red-500") : "bg-muted border-border text-muted-foreground hover:border-indigo-400")}>{i + 1}</button>
+              ))}
+            </div>
+            {Object.keys(mcqAnswers).length === mcqData.length && (
+              <div className="text-center p-4 rounded-2xl bg-gradient-to-r from-indigo-500/10 to-emerald-500/10 border border-indigo-500/20 animate-in fade-in zoom-in duration-500">
+                <div className="text-2xl font-extrabold text-foreground">{mcqData.filter((q, i) => mcqAnswers[i] === q.correctLetter).length} / {mcqData.length}</div>
+                <div className="text-sm text-muted-foreground mt-1">Questions answered correctly 🎉</div>
               </div>
             )}
           </div>
