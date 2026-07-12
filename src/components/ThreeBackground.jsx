@@ -62,8 +62,13 @@ function InteractiveScene({ isChatMode, scrollYProgress }) {
 
 export default function ThreeBackground({ isChatMode = false, scrollYProgress }) {
   return (
-    <div className="absolute inset-0 z-0 pointer-events-auto w-full h-full opacity-60 dark:opacity-40">
-      <Canvas camera={{ position: [0, 0, 10], fov: 45 }}>
+    <div className="fixed inset-0 z-[-1] pointer-events-none w-full h-screen opacity-60 dark:opacity-40">
+      <Canvas 
+        camera={{ position: [0, 0, 10], fov: 45 }} 
+        style={{ pointerEvents: 'none' }}
+        eventSource={document.body}
+        eventPrefix="client"
+      >
         <ambientLight intensity={0.5} />
         <directionalLight position={[10, 10, 5]} intensity={1.5} />
         <directionalLight position={[-10, -10, -5]} intensity={1} color="#6366f1" />
