@@ -72,18 +72,20 @@ export default function ModeCard({ title, description, onClick, highlight }) {
       }}
       whileHover={{ scale: 1.05, zIndex: 50 }}
       whileTap={{ scale: 0.95 }}
-      className={`group relative flex flex-col justify-between w-full max-w-[320px] h-[300px] p-7 cursor-pointer rounded-3xl border ${highlight ? 'border-rose-500/50 shadow-[0_0_20px_rgba(244,63,94,0.4)] hover:shadow-[0_0_40px_rgba(244,63,94,0.6)]' : 'border-border/40 hover:shadow-[0_0_30px_rgba(99,102,241,0.3)]'} bg-background/40 backdrop-blur-2xl transition-all duration-300 ease-out bg-gradient-to-br overflow-hidden ${getGradient()}`}
+      className={`group relative flex flex-col justify-between w-full max-w-[320px] h-[300px] p-7 cursor-pointer rounded-3xl border ${highlight ? 'border-rose-500/50 shadow-[0_0_20px_rgba(244,63,94,0.4)] hover:shadow-[0_0_40px_rgba(244,63,94,0.6)]' : 'border-border/40 hover:shadow-[0_0_30px_rgba(99,102,241,0.3)]'} bg-background/40 backdrop-blur-2xl transition-all duration-300 ease-out bg-gradient-to-br ${getGradient()}`}
     >
-      {/* Dynamic 3D Glare Overlay */}
-      <motion.div 
-        className="absolute inset-0 z-0 pointer-events-none rounded-3xl bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.8)_0%,transparent_50%)] mix-blend-overlay"
-        style={{
-          left: glareX,
-          top: glareY,
-          opacity: glareOpacity,
-          transform: "translate(-50%, -50%) scale(2)",
-        }}
-      />
+      {/* Dynamic 3D Glare Overlay Container */}
+      <div className="absolute inset-0 z-0 pointer-events-none rounded-3xl overflow-hidden">
+        <motion.div 
+          className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.8)_0%,transparent_50%)] mix-blend-overlay"
+          style={{
+            left: glareX,
+            top: glareY,
+            opacity: glareOpacity,
+            transform: "translate(-50%, -50%) scale(2)",
+          }}
+        />
+      </div>
 
       {highlight && (
         <div style={{ transform: "translateZ(90px)" }} className="absolute -top-4 -right-4 z-20">
