@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import ChatInput from "../components/ChatInput";
 import ChatMessage from "../components/ChatMessage";
 import ThemeSelector from "../components/ThemeSelector";
+import ThreeBackground from "../components/ThreeBackground";
 import { SparklesIcon, HomeIcon, MenuIcon, CloseIcon } from "../components/Icons";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -277,6 +278,7 @@ export default function ChatPage() {
 
   return (
     <div className="flex h-screen w-full bg-background overflow-hidden relative">
+      <ThreeBackground isChatMode={true} />
       
       {/* Overlay for mobile sidebar */}
       {sidebarOpen && (

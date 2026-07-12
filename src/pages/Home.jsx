@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import ModeCard from "../components/ModeCard";
 import { SparklesIcon } from "../components/Icons";
 import ThemeSelector from "../components/ThemeSelector";
+import ThreeBackground from "../components/ThreeBackground";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
@@ -74,25 +75,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col relative overflow-x-hidden bg-background w-full">
-      {/* Decorative 3D floating blur orbs with motion */}
-      <motion.div 
-        animate={{ 
-          scale: [1, 1.2, 1],
-          opacity: [0.15, 0.2, 0.15],
-          x: [0, 50, 0]
-        }}
-        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-[-100px] right-[-50px] w-[500px] h-[500px] bg-indigo-500 rounded-full blur-[120px] pointer-events-none z-0"
-      />
-      <motion.div 
-        animate={{ 
-          scale: [1, 1.1, 1],
-          opacity: [0.1, 0.15, 0.1],
-          x: [0, -30, 0]
-        }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        className="absolute bottom-[20%] left-[-100px] w-[600px] h-[600px] bg-emerald-500 rounded-full blur-[120px] pointer-events-none z-0"
-      />
+      <ThreeBackground isChatMode={false} />
       
       {/* Grid Overlay */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none z-[1]"></div>
