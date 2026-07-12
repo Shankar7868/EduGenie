@@ -3,15 +3,22 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Stars, Float, Sphere, MeshDistortMaterial } from '@react-three/drei';
 import * as THREE from 'three';
 
-function InteractiveScene({ isChatMode }) {
+function InteractiveScene({ isChatMode, scrollYProgress }) {
   const group = useRef();
   const { mouse } = useThree();
   
-  useFrame(() => {
+  useFrame((state) => {
     if (!group.current) return;
+    
     // Smoothly interpolate the entire 3D group's rotation towards the mouse position for a stunning parallax effect
     group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, (mouse.y * Math.PI) / 8, 0.05);
     group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, (mouse.x * Math.PI) / 8, 0.05);
+
+    // If scrollYProgress is provided, link the camera's Z position to the scroll wheel (fly-through effect)
+    if (scrollYProgress) {
+      const scrollZ = 10 - scrollYProgress.get() * 25; // Fly dramatically from z=10 to z=-15
+      state.camera.position.z = THREE.MathUtils.lerp(state.camera.position.z, scrollZ, 0.08);
+    }
   });
 
   return (
@@ -53,14 +60,14 @@ function InteractiveScene({ isChatMode }) {
   );
 }
 
-export default function ThreeBackground({ isChatMode = false }) {
+export default function ThreeBackground({ isChatMode = false, scrollYProgress }) {
   return (
     <div className="absolute inset-0 z-0 pointer-events-auto w-full h-full opacity-60 dark:opacity-40">
       <Canvas camera={{ position: [0, 0, 10], fov: 45 }}>
         <ambientLight intensity={0.5} />
         <directionalLight position={[10, 10, 5]} intensity={1.5} />
         <directionalLight position={[-10, -10, -5]} intensity={1} color="#6366f1" />
-        <InteractiveScene isChatMode={isChatMode} />
+        <InteractiveScene isChatMode={isChatMode} scrollYProgress={scrollYProgress} />
       </Canvas>
     </div>
   );

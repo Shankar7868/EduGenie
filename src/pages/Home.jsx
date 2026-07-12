@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useScroll } from "framer-motion";
 import ModeCard from "../components/ModeCard";
 import { SparklesIcon } from "../components/Icons";
 import ThemeSelector from "../components/ThemeSelector";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 
 export default function Home() {
   const navigate = useNavigate();
+  const { scrollYProgress } = useScroll();
 
   const modes = [
     {
@@ -69,13 +70,13 @@ export default function Home() {
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+    hidden: { opacity: 0, z: -250, scale: 0.8 },
+    show: { opacity: 1, z: 0, scale: 1, transition: { type: "spring", stiffness: 300, damping: 24 } }
   };
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-x-hidden bg-background w-full">
-      <ThreeBackground isChatMode={false} />
+    <div className="min-h-screen flex flex-col relative overflow-x-hidden bg-background w-full" style={{ perspective: "1500px" }}>
+      <ThreeBackground isChatMode={false} scrollYProgress={scrollYProgress} />
       
       {/* Grid Overlay */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none z-[1]"></div>
@@ -158,10 +159,10 @@ export default function Home() {
 
         {/* Features Grid */}
         <motion.section 
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, z: -300, scale: 0.8 }}
+          whileInView={{ opacity: 1, z: 0, scale: 1 }}
           viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.7 }}
+          transition={{ type: "spring", stiffness: 100, damping: 20 }}
           className="flex flex-col items-center w-full max-w-7xl mx-auto px-6 md:px-8"
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
