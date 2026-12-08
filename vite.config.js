@@ -15,7 +15,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api/webhook': {
-        target: 'http://18.61.252.168/webhook',
+        target: 'http://18.60.43.111/webhook',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/webhook/, '')
       }
