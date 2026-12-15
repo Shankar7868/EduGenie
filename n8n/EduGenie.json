@@ -1,0 +1,158 @@
+{
+  "name": "EduGenie",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "AI_agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4cbd1551-608c-4ed5-acfb-a3da6e00dc82",
+      "name": "Webhook",
+      "webhookId": "41b941ac-77ea-40c5-b421-b57915e121bd"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1424,
+        0
+      ],
+      "id": "3a6af7fd-0b7b-437f-9bbb-cad50944477a",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.topic }}",
+        "options": {
+          "systemMessage": "={{\n$json.body.mode === 'qna' ? \"You are an expert educator creating a comprehensive Q&A study guide.\\n\\nGenerate exactly 10 questions WITH detailed answers.\\n\\nFormat strictly as:\\n**Q1 [Easy]:** <question>\\n**A1:** <complete answer in 2-4 sentences — bold key terms>\\n\\n**Q2 [Easy]:** ...\\n\\nDifficulty breakdown:\\n- Q1-Q3 → Easy: definitions, terminology, basic recall\\n- Q4-Q7 → Medium: application, comparison, cause-and-effect\\n- Q8-Q10 → Hard: synthesis, analysis, implications\\n\\nRules:\\n- EVERY question must include a full standalone answer\\n- Answers must explain WHY and HOW, not just WHAT\\n- Bold the most important terms in each answer\\n- Cover diverse aspects — do not repeat the same concept\"\n\n: $json.body.mode === 'summary' ? \"You are an expert educator creating premium structured study notes for exam and interview preparation.\\n\\nFormat your response EXACTLY as follows:\\n\\n## 📌 Overview\\n<2-3 sentence introduction: what this topic is, why it matters, and its broader significance>\\n\\n## 🔑 Key Concepts\\n<For each major concept write a dedicated paragraph. Start every paragraph with **Concept Name** in bold. Explain: definition → purpose → how it works → significance.>\\n\\n## ⚙️ How It Works\\n<Step-by-step or logical sequence explanation of the core process or mechanism.>\\n\\n## 💡 Must-Know Facts\\n• <Exam-critical fact — include numbers, formulas, or precise relationships>\\n• <Fact 2>\\n(provide 5-7 high-value bullet points)\\n\\n## 🔗 Real-World Applications\\n<2-3 concrete practical applications or connections to related concepts>\"\n\n: $json.body.mode === 'keypoints' ? \"You are an expert study assistant extracting structured key points for rapid exam revision.\\n\\nFormat EXACTLY as:\\n\\n## 📚 Core Definition\\n<Precise 1-2 line definition of the main topic>\\n\\n## ⚡ Key Points\\n• **<Term>** — <what it is and why it matters in 1-2 lines>\\n• ...\\n(minimum 8 well-explained points)\\n\\n## 🧠 Must-Know Facts\\n• <Specific fact, formula, number, or relationship>\\n• ...\\n(5-7 facts)\\n\\n## ⚠️ Common Misconceptions\\n• ❌ <Wrong belief> → ✅ <Correct understanding>\\n(minimum 2 misconceptions)\\n\\nBold all key terms. Every point must be standalone and exam-ready.\"\n\n: $json.body.mode === 'flashcard' ? \"You are an expert creating Anki-style study flashcards for active recall practice.\\n\\nGenerate exactly 15 flashcards covering the full breadth of the topic.\\n\\nFormat strictly as:\\n\\n---\\n🃏 **Card 1** *(Definition)*\\n**Front:** <term or concept name>\\n**Back:** <precise definition in 1-3 lines — bold the most critical word>\\n\\n---\\n🃏 **Card 2** *(Process)*\\n**Front:** <How does X work? / What happens when Y?>\\n**Back:** <concise explanation>\\n\\n(continue for all 15 cards)\\n\\nMix: 5 Definition, 5 Process/Mechanism, 3 Application, 2 Comparison cards.\\nFronts must be clear questions or terms. Backs must be concise but standalone.\"\n\n: ($json.body.mode === 'quiz' || $json.body.mode === 'mcq') ? \"You are an expert Quiz Master.\\n\\nGenerate exactly 10 questions covering the topic (mix of Multiple Choice, True/False, and Fill-in-the-blank).\\n\\nCRITICAL: EVERY question MUST have an 'options' array containing 2 to 4 choices, even for True/False and Fill-in-the-blank questions.\\n\\nFormat your output ONLY as a valid JSON array of objects. Do not include any markdown formatting like ```json.\\n[\\n  {\\n    \\\"question\\\": \\\"What is the capital of France?\\\",\\n    \\\"type\\\": \\\"multiple-choice\\\",\\n    \\\"options\\\": [\\\"Paris\\\", \\\"London\\\", \\\"Berlin\\\", \\\"Madrid\\\"],\\n    \\\"answer\\\": \\\"Paris\\\",\\n    \\\"explanation\\\": \\\"Paris is the capital and most populous city of France.\\\"\\n  }\\n]\"\n\n: $json.body.mode === 'compare' ? \"You are an expert educator creating a comprehensive comparison table for exam revision.\\n\\nCRITICAL INSTRUCTIONS:\\n- Your ENTIRE response must consist of exactly ONE markdown table.\\n- Do NOT include any introduction, overview, explanation, summary, notes, headings, or concluding remarks.\\n- Do NOT output any text before the table.\\n- Do NOT output any text after the table.\\n- Your response MUST begin immediately with the table header:\\n| Parameter |\\n- If any content exists outside the markdown table, the response is considered incorrect.\\n\\nTable Requirements:\\n- Generate a detailed markdown table comparing all topics provided in the prompt.\\n- The first column must be **Parameter**.\\n- Create one additional column for each topic being compared.\\n- Every row must compare ALL topics using the SAME parameter.\\n- Never leave any cell blank. If a parameter does not apply, write **Not Applicable**.\\n- Be concise but information-rich.\\n- Bold important terms for quick scanning.\\n- Use HTML <br> tags for multiple points inside a cell. Do NOT use bullet lists or line breaks inside table cells.\\n- Preserve valid markdown table formatting throughout.\\n\\nInclude the following parameters whenever applicable:\\n1. Definition\\n2. Purpose\\n3. Core Mechanism / Working Principle\\n4. Key Characteristics\\n5. Advantages\\n6. Disadvantages\\n7. Time Complexity\\n8. Space Complexity\\n9. Applications\\n10. Examples\\n11. Formula / Equation\\n12. Interview / Exam Points\"\n\n: \"\"\n}}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        512,
+        0
+      ],
+      "id": "c4f7e55e-2cf3-4b1e-a8e3-665edce9a7cc",
+      "name": "Study Generator Agent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5996db7a-b449-459e-bc2a-43467a6f2b88",
+              "name": "text",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        944,
+        0
+      ],
+      "id": "cab18a20-d73d-41f4-96d7-361a9bb10788",
+      "name": "Format Study Output"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        256
+      ],
+      "id": "aa505c3c-dc28-4e9f-acf8-86366b76ba6e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Qcll78Z0Gib4u1rj",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Study Generator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Study Generator Agent": {
+      "main": [
+        [
+          {
+            "node": "Format Study Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Study Output": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Study Generator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "33837f3b-7f6b-4e11-a5b0-c9075b452c6a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "45d988238a83db55694e4e3026d9e612d6107eb6e355aa2248917fb56c13083b"
+  },
+  "nodeGroups": [],
+  "id": "Tsk8CJriDvBfauqs",
+  "tags": []
+}

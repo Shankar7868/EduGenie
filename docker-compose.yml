@@ -1,0 +1,59 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: edugenie-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=${N8N_PROTOCOL:-http}
+      - WEBHOOK_URL=${WEBHOOK_URL:-http://localhost:5678/}
+      - N8N_SECURE_COOKIE=false
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-Asia/Kolkata}
+      - TZ=${GENERIC_TIMEZONE:-Asia/Kolkata}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/workflows:ro
+
+  # Free zero-config Cloudflare Quick Tunnel (gives a temporary *.trycloudflare.com URL)
+  # Usage: docker compose --profile quick-tunnel up -d
+  cloudflared-quick:
+    image: cloudflare/cloudflared:latest
+    container_name: edugenie-cloudflared-quick
+    restart: unless-stopped
+    profiles: ["quick-tunnel"]
+    depends_on:
+      - n8n
+    command: tunnel --no-autoupdate --url http://n8n:5678
+
+  # Permanent Cloudflare Named Tunnel (requires CLOUDFLARE_TUNNEL_TOKEN in .env.docker)
+  # Usage: docker compose --env-file .env.docker --profile tunnel up -d
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: edugenie-cloudflared
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    depends_on:
+      - n8n
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN:-}
+    command: tunnel --no-autoupdate run
+
+  # Alternative: ngrok tunnel (requires NGROK_AUTHTOKEN in .env.docker, optional NGROK_DOMAIN)
+  # Usage: docker compose --env-file .env.docker --profile ngrok up -d
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: edugenie-ngrok
+    restart: unless-stopped
+    profiles: ["ngrok"]
+    depends_on:
+      - n8n
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN:-}
+    # Add "--url=your-static-domain.ngrok-free.app" below if you have a static ngrok domain
+    command: ["http", "n8n:5678"]
+
+volumes:
+  n8n_data:

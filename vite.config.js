@@ -15,7 +15,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api/webhook': {
-        target: 'http://18.61.252.168/webhook',
+        target: process.env.VITE_N8N_PROXY_TARGET || 'http://localhost:5678/webhook',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/webhook/, '')
       }
