@@ -52,8 +52,7 @@ services:
       - n8n
     environment:
       - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN:-}
-    # Add "--url=your-static-domain.ngrok-free.app" below if you have a static ngrok domain
-    command: ["http", "n8n:5678"]
+    command: ["http", "n8n:5678", "--url=${NGROK_DOMAIN:-haste-had-crock.ngrok-free.dev}"]
 
 volumes:
   n8n_data:

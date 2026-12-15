@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/webhook/AI_agent",
-      "destination": "https://million-verbal-changing-keys.trycloudflare.com/webhook/AI_agent"
+      "destination": "https://haste-had-crock.ngrok-free.dev/webhook/AI_agent"
     }
   ]
 }
